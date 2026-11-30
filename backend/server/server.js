@@ -1,47 +1,24 @@
 import express from "express";
+import { rows, run } from "./db.js";
 
 const app = express();
-app.use(express.json());   // reads JSON request bodies; we need it from Lab 3B on
 
-// In memory: no database. Change the names and fields to your own resource later.
-const pages = [
-    { 
-        id: 1, 
-        title: "Home",
-        url: "/Home.html",
-        description: "Starting page of Storio",
-    },
-    { 
-        id: 2,
-        title: "About",
-        url: "/About.html",
-        description: "Navigation tutorial.",
-    },
-    { 
-        id: 3,
-        title: "Alice in Wonderland",
-        url: "/AliceInWonderland.html",
-        description: "Alice's adventures in Wonderland."
-    }
-];
+app.use(express.json());
 
 // --------------------------------
-// Next ID for new pages.
-// --------------------------------
-let nextId = 4; 
-
-// --------------------------------
-// GET: LIST ALL PAGES 
+// GET: LIST ALL PAGES
 // --------------------------------
 app.get("/api/pages", (req, res) => {
     try {
-        // SUCCESS
+        const pages = rows(
+            "SELECT id, title, url, description FROM pages ORDER BY id"
+        );
+
         res.status(200).json({
             success: true,
             data: pages
         });
     } catch (error) {
-        // FAILURE, CAN'T RETRIEVE PAGES
         res.status(500).json({
             success: false,
             error: "Unable to retrieve pages."
@@ -53,15 +30,8 @@ app.get("/api/pages", (req, res) => {
 // GET: ONE PAGE BY ID
 // --------------------------------
 app.get("/api/pages/:id", (req, res) => {
-  const page = pages.find(p => p.id === Number(req.params.id));
-  const id = Number(req.params.id);
+    const id = Number(req.params.id);
 
-
-  /*
-  !!!!! Need to reflect this in API Contract !!!!!
-  */
-
-  // FAILURE, INVALID PAGE ID IF PAGE ID IS NOT A POSITIVE INTEGER
     if (!Number.isInteger(id) || id < 1) {
         return res.status(400).json({
             success: false,
@@ -69,19 +39,29 @@ app.get("/api/pages/:id", (req, res) => {
         });
     }
 
-    // FAILURE, PAGE NOT FOUND IF PAGE ID IS NOT IN THE PAGES ARRAY
-    if (!page) {
-        return res.status(404).json({
-        success: false,
-        error: "Page not found."
-    });
-    }
+    try {
+        const page = rows(
+            "SELECT id, title, url, description FROM pages WHERE id = ?",
+            [id]
+        )[0];
 
-  // SUCCESS
-  res.status(200).json({
-        success: true,
-        data: page
-    });
+        if (!page) {
+            return res.status(404).json({
+                success: false,
+                error: "Page not found."
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            data: page
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            error: "Unable to retrieve page."
+        });
+    }
 });
 
 // --------------------------------
@@ -90,7 +70,6 @@ app.get("/api/pages/:id", (req, res) => {
 app.post("/api/pages", (req, res) => {
     const { title, url, description } = req.body || {};
 
-    // FAILURE: Check that all required fields are present and contain non-empty strings.
     if (
         typeof title !== "string" || !title.trim() ||
         typeof url !== "string" || !url.trim() ||
@@ -102,20 +81,27 @@ app.post("/api/pages", (req, res) => {
         });
     }
 
-    // SUCCESS
-    const newPage = {
-        id: nextId++,
-        title: title.trim(),
-        url: url.trim(),
-        description: description.trim()
-    };
+    try {
+        const result = run(
+            "INSERT INTO pages (title, url, description) VALUES (?, ?, ?)",
+            [title.trim(), url.trim(), description.trim()]
+        );
 
-    pages.push(newPage);
+        const newPage = rows(
+            "SELECT id, title, url, description FROM pages WHERE id = ?",
+            [Number(result.lastInsertRowid)]
+        )[0];
 
-    res.status(201).json({
-        success: true,
-        data: newPage
-    });
+        res.status(201).json({
+            success: true,
+            data: newPage
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            error: "Unable to create page."
+        });
+    }
 });
 
 // --------------------------------
@@ -123,9 +109,7 @@ app.post("/api/pages", (req, res) => {
 // --------------------------------
 app.put("/api/pages/:id", (req, res) => {
     const id = Number(req.params.id);
-    const page = pages.find(p => p.id === id);
 
-    // FAILURE, INVALID PAGE ID IF PAGE ID IS NOT A POSITIVE INTEGER
     if (!Number.isInteger(id) || id < 1) {
         return res.status(400).json({
             success: false,
@@ -133,16 +117,8 @@ app.put("/api/pages/:id", (req, res) => {
         });
     }
 
-    // FAILURE, PAGE DOES NOT EXIST
-    if (!page) {
-        return res.status(404).json({
-            success: false,
-            error: "Page not found."
-        });
-    }
-    
-    // FAILURE, INVALID PAGE INFORMATION
     const { title, url, description } = req.body || {};
+
     if (
         typeof title !== "string" || !title.trim() ||
         typeof url !== "string" || !url.trim() ||
@@ -154,15 +130,39 @@ app.put("/api/pages/:id", (req, res) => {
         });
     }
 
-    // SUCCESS
-    page.title = title.trim();
-    page.url = url.trim();
-    page.description = description.trim();
+    try {
+        const existingPage = rows(
+            "SELECT id FROM pages WHERE id = ?",
+            [id]
+        )[0];
 
-    res.status(200).json({
-        success: true,
-        data: page
-    });
+        if (!existingPage) {
+            return res.status(404).json({
+                success: false,
+                error: "Page not found."
+            });
+        }
+
+        run(
+            "UPDATE pages SET title = ?, url = ?, description = ? WHERE id = ?",
+            [title.trim(), url.trim(), description.trim(), id]
+        );
+
+        const updatedPage = rows(
+            "SELECT id, title, url, description FROM pages WHERE id = ?",
+            [id]
+        )[0];
+
+        res.status(200).json({
+            success: true,
+            data: updatedPage
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            error: "Unable to update page."
+        });
+    }
 });
 
 // --------------------------------
@@ -170,9 +170,7 @@ app.put("/api/pages/:id", (req, res) => {
 // --------------------------------
 app.delete("/api/pages/:id", (req, res) => {
     const id = Number(req.params.id);
-    const pageIndex = pages.findIndex(p => p.id === id);
-    
-    // FAILURE, INVALID PAGE ID IF PAGE ID IS NOT A POSITIVE INTEGER
+
     if (!Number.isInteger(id) || id < 1) {
         return res.status(400).json({
             success: false,
@@ -180,23 +178,28 @@ app.delete("/api/pages/:id", (req, res) => {
         });
     }
 
-    // FAILURE, PAGE DOES NOT EXIST
-    if (pageIndex === -1) {
-        return res.status(404).json({
+    try {
+        const existingPage = rows(
+            "SELECT id FROM pages WHERE id = ?",
+            [id]
+        )[0];
+
+        if (!existingPage) {
+            return res.status(404).json({
+                success: false,
+                error: "Page not found."
+            });
+        }
+
+        run("DELETE FROM pages WHERE id = ?", [id]);
+
+        res.status(204).end();
+    } catch (error) {
+        res.status(500).json({
             success: false,
-            error: "Page not found."
+            error: "Unable to delete page."
         });
     }
-
-    // SUCCESS
-    pages.splice(pageIndex, 1);
-
-    res.status(204).json({
-        success: true,
-        message: "Page deleted successfully."
-    });
 });
-
-
 
 export default app;
