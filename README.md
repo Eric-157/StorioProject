@@ -8,6 +8,11 @@ The webpage will be centered on the character. “A” and “D” moves them le
 
 The program’s collision mechanics work by comparing the player’s dimensions with the div elements in the HTML. When the webpage loads, the program uses getBoundingClientRect() method to find the position and dimensions of relevant HTML elements.
 
+## Data Model Rationale 
+Each page has an ID, title, URL, and description. The ID helps the API find a specific page when someone wants to view it, update it, or delete it. 
+
+A relational database has a fixed structure, so every page needs to fit the columns in the table. This is less flexible than a database where different pages can have different fields, but it works well for Storio because the pages are organized in a similar way.
+
 ## Files
 - gameobject.js :  Manages game objects and platform elements from the HTML, including positions and dimensions.
 - movement.js : Player movement. A and D move left right, space jumps. Or touchscreen, top jumps and right/left to move left and right.
