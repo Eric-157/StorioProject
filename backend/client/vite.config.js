@@ -3,7 +3,8 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  base: command === "build" ? "/StorioProject2/" : "/",
   plugins: [react()],
   publicDir: fileURLToPath(new URL("../../public", import.meta.url)),
   server: {
@@ -14,4 +15,4 @@ export default defineConfig({
       }
     }
   }
-});
+}));

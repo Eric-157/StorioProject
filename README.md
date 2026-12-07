@@ -53,7 +53,11 @@ Add a `<div class="checkpoint" id="...">...</div>` with a unique id to a game pa
     npm run dev        # open the URL Vite prints, usually http://localhost:5173
     # Open http://localhost:5173/ to see the catalog, or /Home.html to play.
 
-## Run the React app (terminal 3)
-    cd backend/server
-    npm start
+## Deploy to GitHub Pages
+
+The site deploys automatically when changes are pushed to `main`. For the first deployment, open the repository's **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. The workflow is in `.github/workflows/deploy-pages.yml`; monitor it in the **Actions** tab.
+
+The project site will be available at `https://risecelestial.github.io/StorioProject2/`.
+
+GitHub Pages only hosts static files. The deployed catalog uses `public/pages.json`; the Express API and SQLite database are not deployed, so API/CRUD operations remain local unless the backend is hosted separately.
    
