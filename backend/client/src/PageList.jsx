@@ -32,7 +32,7 @@ export default function PageList() {
   return (
     <ul>
       {Pages.map(i => (
-        <li key={i.id}>{i.title}</li>
+        <li key={i.id}><a href={i.url}>{i.title}</a></li>
       ))}
     </ul>
   );

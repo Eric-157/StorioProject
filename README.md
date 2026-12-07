@@ -15,7 +15,7 @@ A relational database has a fixed structure, so every page needs to fit the colu
 
 ## Files
 - gameobject.js :  Manages game objects and platform elements from the HTML, including positions and dimensions.
-- movement.js : Player movement. A and D move left right, space jumps. Or touchscreen, top jumps and right/left to move left and right.
+- movement.js : Player movement. A / D or the left / right arrows move; W / up arrow / space jump (hold for full height, tap for a shorter jump); R respawns at the active checkpoint; tap S / down arrow to drop one platform or hold to keep falling.
 - player.js : Player character’s appearance and position.
 - camera.js : Controls the camera and follows player progress through the game.
 - Home.html : Main page of Storio.
@@ -28,6 +28,9 @@ A relational database has a fixed structure, so every page needs to fit the colu
 - Individual div’s styled with “platform” are able to interact with the player and are text based.
 - Camera movement that follows the player through the level.
 - Stories arranged from bottom of the page for upwards platforming. 
+
+### Checkpoints
+Add a `<div class="checkpoint" id="...">...</div>` with a unique id to a game page. Walking through its text saves a fixed respawn point just above the textbox for that page in browser storage and turns the text red. Press R to return to it. For development, hold R and press P to clear that page's checkpoint and restart the level.
 
 ### Goals
 - Checkpoints so the user doesn’t accidentally fall to the bottom and have to reread the whole story. Perhaps using the nav feature of HTML. 
@@ -48,6 +51,7 @@ A relational database has a fixed structure, so every page needs to fit the colu
     cd backend/client
     npm install
     npm run dev        # open the URL Vite prints, usually http://localhost:5173
+    # Open http://localhost:5173/ to see the catalog, or /Home.html to play.
 
 ## Run the React app (terminal 3)
     cd backend/server

@@ -3,6 +3,7 @@ const canvas = document.querySelector('#game-canvas');
 const c = canvas.getContext('2d');
 
 let jumpForce = 20;
+const jumpCutMultiplier = 0.5;
 let moveSpeed = 5;
 let movingRight = false;
 let movingLeft = false;
@@ -22,19 +23,25 @@ const player = new Player();
 const camera = new Camera(player);
 
 const keys = {
-        a:{
-            pressed:false
-        },
-        d:{
-            pressed:false
-        },
-        space:{
-            pressed:false
-        },
-        downAttack:{
-            pressed:false
-        }
-    };
+    a: {
+        pressed: false
+    },
+    arrowLeft: {
+        pressed: false
+    },
+    d: {
+        pressed: false
+    },
+    arrowRight: {
+        pressed: false
+    },
+    s: {
+        pressed: false
+    },
+    arrowDown: {
+        pressed: false
+    }
+};
 
 
 function animate() {
@@ -42,13 +49,17 @@ function animate() {
 
     c.clearRect(0, 0, canvas.width, canvas.height);
 
-    const movingLeftNow = keys.a.pressed || movingLeft;
-    const movingRightNow = keys.d.pressed || movingRight;
+    const movingLeftNow = keys.a.pressed || keys.arrowLeft.pressed || movingLeft;
+    const movingRightNow = keys.d.pressed || keys.arrowRight.pressed || movingRight;
     player.vel.x =
         (movingRightNow ? moveSpeed : 0) -
         (movingLeftNow ? moveSpeed : 0);
 
     player.update();
+    if (player.onGround && (keys.s.pressed || keys.arrowDown.pressed)) {
+        player.dropThrough();
+    }
+
     camera.update();
     player.draw();
 }

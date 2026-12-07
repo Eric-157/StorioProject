@@ -48,6 +48,14 @@ p{
 
 }
 
+.checkpoint {
+    color: #777;
+}
+
+.checkpoint.active {
+    color: red;
+}
+
 body {
 margin: 0;
 overflow: hidden;
