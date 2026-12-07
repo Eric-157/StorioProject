@@ -15,7 +15,7 @@ A relational database has a fixed structure, so every page needs to fit the colu
 
 ## Files
 - gameobject.js :  Manages game objects and platform elements from the HTML, including positions and dimensions.
-- movement.js : Player movement. A / D or the left / right arrows move; W / up arrow / space jump (hold for full height, tap for a shorter jump); R respawns at the active checkpoint; tap S / down arrow to drop one platform or hold to keep falling.
+- movement.js : Player movement. A / D or the left / right arrows move; W / up arrow / space jump (hold for full height, tap for a shorter jump); R respawns at the active checkpoint; tap S / down arrow or the bottom touchscreen zone to drop one platform, or hold to keep falling.
 - player.js : Player character’s appearance and position.
 - camera.js : Controls the camera and follows player progress through the game.
 - Home.html : Main page of Storio.

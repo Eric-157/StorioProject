@@ -8,6 +8,7 @@ let moveSpeed = 5;
 let movingRight = false;
 let movingLeft = false;
 let isMouseDown = false;
+let pointerDropHeld = false;
 
 function resizeCanvas() {
     canvas.width = window.innerWidth;
@@ -56,7 +57,10 @@ function animate() {
         (movingLeftNow ? moveSpeed : 0);
 
     player.update();
-    if (player.onGround && (keys.s.pressed || keys.arrowDown.pressed)) {
+    if (
+        player.onGround &&
+        (keys.s.pressed || keys.arrowDown.pressed || pointerDropHeld)
+    ) {
         player.dropThrough();
     }
 

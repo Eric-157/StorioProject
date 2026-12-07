@@ -128,6 +128,14 @@ window.addEventListener('pointerdown', (event) => {
         player.vel.y = -jumpForce;
     }
 
+    if (mousePosY >= window.innerHeight - 100) {
+        pointerDropHeld = true;
+        event.preventDefault();
+        if (player.onGround) {
+            player.dropThrough();
+        }
+    }
+
     console.log('pointerdown:', mousePosX, mousePosY);
 });
 
@@ -135,6 +143,7 @@ window.addEventListener('pointerup', () => {
     isMouseDown = false;
     movingLeft = false;
     movingRight = false;
+    pointerDropHeld = false;
     const wasPointerJumpHeld = pointerJumpHeld;
     pointerJumpHeld = false;
     if (wasPointerJumpHeld) {
@@ -146,6 +155,7 @@ window.addEventListener('pointercancel', () => {
     isMouseDown = false;
     movingLeft = false;
     movingRight = false;
+    pointerDropHeld = false;
     const wasPointerJumpHeld = pointerJumpHeld;
     pointerJumpHeld = false;
     if (wasPointerJumpHeld) {
