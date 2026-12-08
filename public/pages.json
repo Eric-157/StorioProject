@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "title": "Home",
+      "url": "/Home.html",
+      "description": "Starting page of Storio."
+    },
+    {
+      "id": 2,
+      "title": "Tutorial",
+      "url": "/Tutorial.html",
+      "description": "Navigation tutorial."
+    },
+    {
+      "id": 3,
+      "title": "Alice in Wonderland",
+      "url": "/AliceInWonderland.html",
+      "description": "Alice's adventures in Wonderland."
+    }
+  ]
+}

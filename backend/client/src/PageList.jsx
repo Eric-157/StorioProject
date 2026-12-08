@@ -8,7 +8,10 @@ export default function PageList() {
   useEffect(() => {
     async function load() {
       try {
-        const res = await fetch("/api/pages");
+        const pagesUrl = import.meta.env.DEV
+          ? "/api/pages"
+          : `${import.meta.env.BASE_URL}pages.json`;
+        const res = await fetch(pagesUrl);
 
         if (!res.ok) {
           throw new Error(`Request failed with status ${res.status}`);
@@ -32,7 +35,11 @@ export default function PageList() {
   return (
     <ul>
       {Pages.map(i => (
-        <li key={i.id}>{i.title}</li>
+        <li key={i.id}>
+          <a href={`${import.meta.env.BASE_URL}${i.url.replace(/^\/+/, "")}`}>
+            {i.title}
+          </a>
+        </li>
       ))}
     </ul>
   );

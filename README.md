@@ -8,9 +8,14 @@ The webpage will be centered on the character. “A” and “D” moves them le
 
 The program’s collision mechanics work by comparing the player’s dimensions with the div elements in the HTML. When the webpage loads, the program uses getBoundingClientRect() method to find the position and dimensions of relevant HTML elements.
 
+## Data Model Rationale 
+Each page has an ID, title, URL, and description. The ID helps the API find a specific page when someone wants to view it, update it, or delete it. 
+
+A relational database has a fixed structure, so every page needs to fit the columns in the table. This is less flexible than a database where different pages can have different fields, but it works well for Storio because the pages are organized in a similar way.
+
 ## Files
 - gameobject.js :  Manages game objects and platform elements from the HTML, including positions and dimensions.
-- movement.js : Player movement. A and D move left right, space jumps. Or touchscreen, top jumps and right/left to move left and right.
+- movement.js : Player movement. A / D or the left / right arrows move; W / up arrow / space jump (hold for full height, tap for a shorter jump); R respawns at the active checkpoint; tap S / down arrow or the bottom touchscreen zone to drop one platform, or hold to keep falling.
 - player.js : Player character’s appearance and position.
 - camera.js : Controls the camera and follows player progress through the game.
 - Home.html : Main page of Storio.
@@ -23,6 +28,9 @@ The program’s collision mechanics work by comparing the player’s dimensions 
 - Individual div’s styled with “platform” are able to interact with the player and are text based.
 - Camera movement that follows the player through the level.
 - Stories arranged from bottom of the page for upwards platforming. 
+
+### Checkpoints
+Add a `<div class="checkpoint" id="...">...</div>` with a unique id to a game page. Walking through its text saves a fixed respawn point just above the textbox for that page in browser storage and turns the text red. Press R to return to it. For development, hold R and press P to clear that page's checkpoint and restart the level.
 
 ### Goals
 - Checkpoints so the user doesn’t accidentally fall to the bottom and have to reread the whole story. Perhaps using the nav feature of HTML. 
@@ -43,8 +51,13 @@ The program’s collision mechanics work by comparing the player’s dimensions 
     cd backend/client
     npm install
     npm run dev        # open the URL Vite prints, usually http://localhost:5173
+    # Open http://localhost:5173/ to see the catalog, or /Home.html to play.
 
-## Run the React app (terminal 3)
-    cd backend/server
-    npm start
+## Deploy to GitHub Pages
+
+The site deploys automatically when changes are pushed to `main`. For the first deployment, open the repository's **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. The workflow is in `.github/workflows/deploy-pages.yml`; monitor it in the **Actions** tab.
+
+The project site will be available at `https://risecelestial.github.io/StorioProject2/`.
+
+GitHub Pages only hosts static files. The deployed catalog uses `public/pages.json`; the Express API and SQLite database are not deployed, so API/CRUD operations remain local unless the backend is hosted separately.
    
